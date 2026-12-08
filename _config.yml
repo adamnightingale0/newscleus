@@ -1,0 +1,39 @@
+title: The Newscleus
+tagline: Scientific communication starts here.
+description: >-
+  An educational life sciences blog on conservation, genetics, food, climate and
+  the beauty of biology, written by Alfie Highland and Adam Nightingale.
+url: "https://adamnightingale0.github.io"   # becomes https://newscleus.co.uk at switchover
+baseurl: "/newscleus"   # set to "" when the custom domain goes live
+email: thenewscleus@gmail.com
+lang: en_GB
+timezone: Europe/London
+
+# Keep the same URL shape as the old WordPress site so existing links still work
+permalink: /:year/:month/:day/:title/
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+feed:
+  path: feed/index.xml
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+  - scope: { path: "" }
+    values: { layout: default }
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - tools/
+  - vendor/

@@ -1,0 +1,27 @@
+---
+layout: page
+title: Get in touch
+kicker: Contact
+lead: Don't hesitate to reach out, whether it's a question, a correction, or an idea for an article.
+---
+<div class="contact-grid">
+  <div class="contact-card">
+    <span class="kicker">Email</span>
+    <a class="big-link" href="mailto:{{ site.email }}">{{ site.email }}</a>
+    <p class="muted">We read everything, and try to reply within a few days.</p>
+  </div>
+  <form class="contact-form" id="contact-form">
+    <label>Your name<input name="name" required></label>
+    <label>Subject<input name="subject" required></label>
+    <label>Message<textarea name="message" rows="6" required></textarea></label>
+    <button class="btn" type="submit">Send message</button>
+    <p class="muted small">This opens your email app with your message ready to send.</p>
+  </form>
+</div>
+<script>
+document.getElementById('contact-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target, body = f.message.value + '\n\n— ' + f.name.value;
+  location.href = 'mailto:{{ site.email }}?subject=' + encodeURIComponent(f.subject.value) + '&body=' + encodeURIComponent(body);
+});
+</script>
