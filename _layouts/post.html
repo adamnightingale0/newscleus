@@ -11,12 +11,12 @@ layout: default
     <div class="wrap narrow">
       <div class="post-tags">{% for t in page.tags limit:3 %}<a class="kicker" href="{{ '/tags/' | relative_url }}#{{ t }}">{{ t | replace: '-', ' ' }}</a>{% endfor %}</div>
       <h1>{{ page.title }}</h1>
-      <div class="meta"><span class="avatar">{{ a.initials }}</span><span><b>{{ a.name }}</b><br><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%-d %B %Y' }}</time> · {{ mins }} min read</span></div>
+      <div class="meta">{% include avatar.html author=a %}<span><b>{{ a.name }}</b><br><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%-d %B %Y' }}</time> · {{ mins }} min read</span></div>
     </div>
   </header>
   <div class="wrap narrow prose">{{ content }}</div>
   <footer class="wrap narrow post-footer">
-    <div class="author-box"><span class="avatar big">{{ a.initials }}</span><div><span class="kicker">Written by</span><h3>{{ a.name }}</h3><p>{{ a.bio }}</p></div></div>
+    <div class="author-box">{% include avatar.html author=a size="big" alt=true %}<div><span class="kicker">Written by</span><h3>{{ a.name }}</h3><p>{{ a.bio }}</p><a href="{{ '/about/' | relative_url }}">More about {{ a.name | split: ' ' | first }} →</a></div></div>
     <div class="share">Share:
       <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ page.url | absolute_url | uri_escape }}" target="_blank" rel="noopener">LinkedIn</a>
       <a href="https://bsky.app/intent/compose?text={{ page.title | uri_escape }}%20{{ page.url | absolute_url | uri_escape }}" target="_blank" rel="noopener">Bluesky</a>
