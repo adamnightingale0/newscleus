@@ -1,0 +1,31 @@
+---
+layout: default
+---
+{% assign a = site.data.authors[page.author] %}
+{% assign words = content | strip_html | number_of_words %}
+{% assign mins = words | divided_by: 220 | plus: 1 %}
+<div class="progress" aria-hidden="true"></div>
+<article class="post">
+  <header class="post-hero{% if page.image %} has-image{% endif %}">
+    {% if page.image %}<div class="post-hero-bg" style="background-image:url('{{ page.image | relative_url }}')"></div>{% endif %}
+    <div class="wrap narrow">
+      <div class="post-tags">{% for t in page.tags limit:3 %}<a class="kicker" href="{{ '/tags/' | relative_url }}#{{ t }}">{{ t | replace: '-', ' ' }}</a>{% endfor %}</div>
+      <h1>{{ page.title }}</h1>
+      <div class="meta"><span class="avatar">{{ a.initials }}</span><span><b>{{ a.name }}</b><br><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%-d %B %Y' }}</time> · {{ mins }} min read</span></div>
+    </div>
+  </header>
+  <div class="wrap narrow prose">{{ content }}</div>
+  <footer class="wrap narrow post-footer">
+    <div class="author-box"><span class="avatar big">{{ a.initials }}</span><div><span class="kicker">Written by</span><h3>{{ a.name }}</h3><p>{{ a.bio }}</p></div></div>
+    <div class="share">Share:
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ page.url | absolute_url | uri_escape }}" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://bsky.app/intent/compose?text={{ page.title | uri_escape }}%20{{ page.url | absolute_url | uri_escape }}" target="_blank" rel="noopener">Bluesky</a>
+      <a href="mailto:?subject={{ page.title | uri_escape }}&body={{ page.url | absolute_url | uri_escape }}">Email</a>
+      <button class="copy-link" type="button">Copy link</button>
+    </div>
+    <nav class="post-nav">
+      {% if page.previous %}<a class="prev" href="{{ page.previous.url | relative_url }}"><span>← Older</span>{{ page.previous.title }}</a>{% else %}<span></span>{% endif %}
+      {% if page.next %}<a class="next" href="{{ page.next.url | relative_url }}"><span>Newer →</span>{{ page.next.title }}</a>{% endif %}
+    </nav>
+  </footer>
+</article>

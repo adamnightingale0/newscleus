@@ -1,0 +1,31 @@
+---
+layout: default
+title: Articles
+description: Every article published on The Newscleus.
+---
+<header class="page-hero">
+  <div class="wrap">
+    <span class="kicker">The archive</span>
+    <h1>All articles</h1>
+    <p class="lead">{{ site.posts.size }} pieces on biology, conservation, food, climate and society.</p>
+    <div class="filters">
+      <input type="search" id="filter-text" placeholder="Filter by title or topic…" aria-label="Filter articles">
+      <div class="seg" role="group" aria-label="Author">
+        <button data-author="" class="on">Everyone</button>
+        {% for au in site.data.authors %}<button data-author="{{ au[0] }}">{{ au[1].name | split: ' ' | first }}</button>{% endfor %}
+      </div>
+    </div>
+  </div>
+</header>
+<div class="wrap section">
+  {% assign years = site.posts | group_by_exp: 'p', "p.date | date: '%Y'" %}
+  {% for y in years %}
+  <section class="year" data-year>
+    <h2 class="year-label">{{ y.name }}</h2>
+    <div class="grid">
+      {% for post in y.items %}<div class="filter-item" data-author="{{ post.author }}" data-text="{{ post.title | downcase | escape }} {{ post.tags | join: ' ' }}">{% include post-card.html post=post %}</div>{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <p class="empty" hidden>No articles match that filter.</p>
+</div>

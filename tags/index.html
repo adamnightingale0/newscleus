@@ -1,0 +1,12 @@
+---
+layout: default
+title: Topics
+---
+<header class="page-hero"><div class="wrap"><span class="kicker">Browse</span><h1>Topics</h1>
+<div class="chips">{% assign tags = site.tags | sort %}{% for t in tags %}<a class="chip" href="#{{ t[0] }}">{{ t[0] | replace: '-', ' ' }} <small>{{ t[1].size }}</small></a>{% endfor %}</div></div></header>
+<div class="wrap narrow section">
+{% for t in tags %}
+  <section class="tag-group" id="{{ t[0] }}"><h2>{{ t[0] | replace: '-', ' ' }}</h2>
+  <ul class="list">{% for post in t[1] %}<li><a href="{{ post.url | relative_url }}">{{ post.title }}</a><time>{{ post.date | date: '%b %Y' }}</time></li>{% endfor %}</ul></section>
+{% endfor %}
+</div>

@@ -1,0 +1,58 @@
+---
+layout: default
+body_class: home
+---
+<section class="hero">
+  <div class="hero-art" aria-hidden="true">
+    <span class="cell c1"></span><span class="cell c2"></span><span class="cell c3"></span><span class="cell c4"></span>
+  </div>
+  <div class="wrap hero-inner">
+    <span class="kicker light">Life sciences, explained</span>
+    <h1>Life is beautiful.<br><em>So why not learn about it?</em></h1>
+    <p class="lead">The Newscleus is an educational life sciences blog. From conservation and climate to genetics and the food on our plates, we write about biology for everyone.</p>
+    <div class="hero-cta">
+      <a class="btn" href="{{ '/blog/' | relative_url }}">Read the articles</a>
+      <a class="btn ghost" href="{{ '/about/' | relative_url }}">Meet the writers</a>
+    </div>
+    <dl class="stats">
+      <div><dt>{{ site.posts.size }}</dt><dd>articles</dd></div>
+      <div><dt>{{ site.posts.last.date | date: '%Y' }}</dt><dd>writing since</dd></div>
+      <div><dt>2</dt><dd>biologists</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head"><h2>Latest</h2><a href="{{ '/blog/' | relative_url }}">All articles →</a></div>
+  {% include post-card.html post=site.posts.first big=true %}
+  <div class="grid">
+    {% for post in site.posts offset:1 limit:6 %}{% include post-card.html post=post %}{% endfor %}
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap section">
+    <div class="section-head"><h2>Explore by topic</h2><a href="{{ '/tags/' | relative_url }}">All topics →</a></div>
+    <div class="chips">
+      {% assign tags = site.tags | sort %}
+      {% for t in tags %}<a class="chip" href="{{ '/tags/' | relative_url }}#{{ t[0] }}">{{ t[0] | replace: '-', ' ' }} <small>{{ t[1].size }}</small></a>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="section-head"><h2>The writers</h2></div>
+  <div class="authors">
+    {% for au in site.data.authors %}
+    {% assign key = au[0] %}{% assign count = site.posts | where: 'author', key | size %}
+    <div class="author-card"><span class="avatar big">{{ au[1].initials }}</span><div><h3>{{ au[1].name }}</h3><p>{{ au[1].bio }}</p><a href="{{ '/blog/' | relative_url }}?author={{ key }}">{{ count }} articles →</a></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="wrap section">
+  <div class="cta">
+    <div><h2>Got a question or an idea?</h2><p>We love hearing from readers. Get in touch, or follow new articles with the RSS feed.</p></div>
+    <div class="hero-cta"><a class="btn" href="{{ '/contact/' | relative_url }}">Contact us</a><a class="btn ghost" href="{{ '/feed/index.xml' | relative_url }}">RSS feed</a></div>
+  </div>
+</section>

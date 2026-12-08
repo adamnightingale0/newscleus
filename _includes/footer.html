@@ -1,0 +1,21 @@
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="{{ '/' | relative_url }}">{% include logo.svg %}<span>The <b>Newscleus</b></span></a>
+      <p class="muted">{{ site.tagline }} An educational life sciences blog about the beauty of biology.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <a href="{{ '/blog/' | relative_url }}">All articles</a>
+      <a href="{{ '/tags/' | relative_url }}">Topics</a>
+      <a href="{{ '/about/' | relative_url }}">About us</a>
+    </div>
+    <div>
+      <h4>Stay in touch</h4>
+      <a href="mailto:{{ site.email }}">{{ site.email }}</a>
+      <a href="{{ '/feed/index.xml' | relative_url }}">RSS feed</a>
+      <a href="{{ '/contact/' | relative_url }}">Contact</a>
+    </div>
+  </div>
+  <div class="wrap footer-base muted">© {{ 'now' | date: '%Y' }} The Newscleus · Alfie Highland &amp; Adam Nightingale</div>
+</footer>
