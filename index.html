@@ -3,56 +3,61 @@ layout: default
 body_class: home
 ---
 <section class="hero">
-  <div class="hero-art" aria-hidden="true">
-    <span class="cell c1"></span><span class="cell c2"></span><span class="cell c3"></span><span class="cell c4"></span>
-  </div>
-  <div class="wrap hero-inner">
-    <span class="kicker light">Life sciences, explained</span>
+  <div class="wrap">
     <h1>Life is beautiful.<br><em>So why not learn about it?</em></h1>
-    <p class="lead">The Newscleus is an educational life sciences blog. From conservation and climate to genetics and the food on our plates, we write about biology for everyone.</p>
+    <p class="lead">The Newscleus is an educational Life Sciences blog founded with the aim of inspiring and educating everybody about the beauty of Biology. With articles on topics ranging from conservation to genetic engineering, The Newscleus offers something interesting for everyone.</p>
     <div class="hero-cta">
       <a class="btn" href="{{ '/blog/' | relative_url }}">Read the articles</a>
-      <a class="btn ghost" href="{{ '/about/' | relative_url }}">Meet the writers</a>
+      <a class="btn ghost" href="#writers">Meet the writers</a>
     </div>
-    <dl class="stats">
-      <div><dt>{{ site.posts.size }}</dt><dd>articles</dd></div>
-      <div><dt>{{ site.posts.last.date | date: '%Y' }}</dt><dd>writing since</dd></div>
-      <div><dt>2</dt><dd>biologists</dd></div>
-    </dl>
+    <p class="founded">Founded 2021</p>
   </div>
 </section>
 
-<section class="wrap section">
-  <div class="section-head"><h2>Latest</h2><a href="{{ '/blog/' | relative_url }}">All articles →</a></div>
-  {% include post-card.html post=site.posts.first big=true %}
-  <div class="grid">
-    {% for post in site.posts offset:1 limit:6 %}{% include post-card.html post=post %}{% endfor %}
-  </div>
-</section>
+<div class="wrap">
+  {% assign lead = site.posts.first %}{% assign la = site.data.authors[lead.author] %}
+  <section class="lead-row">
+    <article class="lead-story">
+      <a class="lead-media" href="{{ lead.url | relative_url }}" tabindex="-1" aria-hidden="true">{% if lead.image %}<img src="{{ lead.image | relative_url }}" alt="">{% else %}<div class="card-fallback"></div>{% endif %}</a>
+      <span class="kicker">Latest{% if lead.tags.size > 0 %} · {{ lead.tags | first | replace: '-', ' ' | capitalize }}{% endif %}</span>
+      <h2><a href="{{ lead.url | relative_url }}">{{ lead.title }}</a></h2>
+      <p class="dek">{{ lead.description | default: lead.excerpt | strip_html | truncatewords: 40 }}</p>
+      <p class="byline">{% include avatar.html author=la %}<span>By <b>{{ la.name }}</b> · {{ lead.date | date: '%-d %B %Y' }}</span></p>
+    </article>
+    <aside class="recent">
+      <p class="label">Most recent</p>
+      <ol>
+        {% for post in site.posts offset:1 limit:5 %}{% assign a = site.data.authors[post.author] %}
+        <li><a href="{{ post.url | relative_url }}"><span><b>{{ post.title }}</b><small>{{ a.name }} · {{ post.date | date: '%b %Y' }}</small></span></a></li>
+        {% endfor %}
+      </ol>
+    </aside>
+  </section>
 
-<section class="band">
-  <div class="wrap section">
-    <div class="section-head"><h2>Explore by topic</h2><a href="{{ '/tags/' | relative_url }}">All topics →</a></div>
-    <div class="chips">
-      {% assign tags = site.tags | sort %}
-      {% for t in tags %}<a class="chip" href="{{ '/tags/' | relative_url }}#{{ t[0] }}">{{ t[0] | replace: '-', ' ' }} <small>{{ t[1].size }}</small></a>{% endfor %}
+  <section class="archive-row">
+    <div class="section-head"><h2>From the archive</h2><a href="{{ '/blog/' | relative_url }}">All {{ site.posts.size }} articles →</a></div>
+    <div class="archive-grid">
+      {% for post in site.posts offset:6 limit:4 %}{% assign a = site.data.authors[post.author] %}
+      <article>
+        {% if post.tags.size > 0 %}<span class="kicker">{{ post.tags | first | replace: '-', ' ' }}</span>{% endif %}
+        <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+        <small>{{ a.name }} · {{ post.date | date: '%b %Y' }}</small>
+      </article>
+      {% endfor %}
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="wrap section">
-  <div class="section-head"><h2>The writers</h2></div>
-  <div class="authors">
-    {% for au in site.data.authors %}
-    {% assign key = au[0] %}{% assign count = site.posts | where: 'author', key | size %}
-    <div class="author-card"><span class="avatar big">{{ au[1].initials }}</span><div><h3>{{ au[1].name }}</h3><p>{{ au[1].bio }}</p><a href="{{ '/blog/' | relative_url }}?author={{ key }}">{{ count }} articles →</a></div></div>
+  <section class="writers" id="writers">
+    <div class="section-head"><h2>The writers</h2><a href="{{ '/about/' | relative_url }}">About us →</a></div>
+    {% for au in site.data.authors %}{% assign key = au[0] %}{% assign w = au[1] %}{% assign count = site.posts | where: 'author', key | size %}
+    <div class="writer">
+      <img src="{{ w.portrait | relative_url }}" alt="{{ w.name }}" width="180" height="225" loading="lazy">
+      <div>
+        <h3>{{ w.name }}</h3>
+        <p>{{ w.bio }}</p>
+        <div class="links"><a href="{{ '/blog/' | relative_url }}?author={{ key }}">{{ count }} articles →</a>{% for l in w.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.name }}</a>{% endfor %}</div>
+      </div>
+    </div>
     {% endfor %}
-  </div>
-</section>
-
-<section class="wrap section">
-  <div class="cta">
-    <div><h2>Got a question or an idea?</h2><p>We love hearing from readers. Get in touch, or follow new articles with the RSS feed.</p></div>
-    <div class="hero-cta"><a class="btn" href="{{ '/contact/' | relative_url }}">Contact us</a><a class="btn ghost" href="{{ '/feed/index.xml' | relative_url }}">RSS feed</a></div>
-  </div>
-</section>
+  </section>
+</div>

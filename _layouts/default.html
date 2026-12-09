@@ -5,6 +5,14 @@
   <a class="skip" href="#main">Skip to content</a>
   {% include header.html %}
   <main id="main">{{ content }}</main>
+  {% unless page.url contains '/contact' %}
+  <section class="band-cta">
+    <div class="wrap">
+      <h2>Got a question, a correction or an idea for an article?</h2>
+      <a class="btn" href="mailto:{{ site.email }}">{{ site.email }}</a>
+    </div>
+  </section>
+  {% endunless %}
   {% include footer.html %}
   <script>window.SEARCH_URL = "{{ '/search.json' | relative_url }}";</script>
   <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>

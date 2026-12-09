@@ -7,6 +7,6 @@
     {% if include.post.tags.size > 0 %}<span class="kicker">{{ include.post.tags | first | replace: '-', ' ' }}</span>{% endif %}
     <h3><a href="{{ include.post.url | relative_url }}">{{ include.post.title }}</a></h3>
     <p>{{ include.post.description | default: include.post.excerpt | strip_html | truncatewords: 30 }}</p>
-    <div class="meta"><span class="avatar">{{ a.initials }}</span>{{ a.name }} · <time datetime="{{ include.post.date | date_to_xmlschema }}">{{ include.post.date | date: '%-d %b %Y' }}</time></div>
+    <div class="meta">{% include avatar.html author=a %}{{ a.name }} · <time datetime="{{ include.post.date | date_to_xmlschema }}">{{ include.post.date | date: '%-d %b %Y' }}</time></div>
   </div>
 </article>
