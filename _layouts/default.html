@@ -15,6 +15,6 @@
   {% endunless %}
   {% include footer.html %}
   <script>window.SEARCH_URL = "{{ '/search.json' | relative_url }}";</script>
-  <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/main.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 </body>
 </html>
