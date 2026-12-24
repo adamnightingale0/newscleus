@@ -96,8 +96,9 @@ def find_database():
     if found:
         sys.exit(f"::error::{len(found)} databases shared with the Notion connection have a Publish checkbox. "
                  "Share only one, or set NOTION_DATA_SOURCE_ID in the workflow.")
-    sys.exit(f"::error::The Notion connection can see {len(ids)} database(s), and none has a checkbox column "
-             "called Publish. The README has the steps.")
+    pages = sum(1 for _ in every("/search", {"filter": {"property": "object", "value": "page"}, "page_size": 100}))
+    sys.exit(f"::error::The Notion connection can see {len(ids)} database(s) and {pages} page(s), but no database "
+             "with a checkbox column called Publish. The README has the steps.")
 
 
 def published_pages(source_id, columns):
