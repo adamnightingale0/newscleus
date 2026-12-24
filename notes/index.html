@@ -9,6 +9,10 @@ groups:
   - kind: notes
     title: Study & revision notes
     empty: No notes here yet.
+# Add a repo with a name, a url and an optional description
+repos:
+  - name: stats-foundations
+    url: https://github.com/adamnightingale0/stats-foundations
 ---
 <header class="page-hero">
   <div class="wrap narrow">
@@ -29,4 +33,8 @@ groups:
     {% endif %}
   </section>
 {% endfor %}
+  <section class="note-group" id="github">
+    <h2>GitHub repos</h2>
+    <ul class="list">{% for r in page.repos %}<li><span><a href="{{ r.url }}">{{ r.name }}</a>{% if r.description %}<small>{{ r.description }}</small>{% endif %}</span></li>{% endfor %}</ul>
+  </section>
 </div>
