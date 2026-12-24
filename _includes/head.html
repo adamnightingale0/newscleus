@@ -12,5 +12,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <link rel="icon" href="{{ '/assets/img/favicon.png' | relative_url }}" type="image/png">
-{% seo %}
+{% if page.noindex %}<meta name="robots" content="noindex">
+{% endif %}{% seo %}
 {% feed_meta %}

@@ -1,0 +1,32 @@
+---
+layout: default
+title: "Personal portfolio & notes"
+description: Adam Nightingale's portfolio projects, study notes and revision notes.
+groups:
+  - kind: portfolio
+    title: Portfolio projects
+    empty: No projects here yet.
+  - kind: notes
+    title: Study & revision notes
+    empty: No notes here yet.
+---
+<header class="page-hero">
+  <div class="wrap narrow">
+    <span class="kicker">Adam Nightingale</span>
+    <h1>Personal portfolio &amp; notes</h1>
+    <p class="lead">Projects I'm working on, plus my study and revision notes. These are rougher than the <a href="{{ '/blog/' | relative_url }}">articles</a>, and they change as I go.</p>
+  </div>
+</header>
+<div class="wrap narrow section">
+{% for g in page.groups %}
+  {% assign items = site.notes | where: 'kind', g.kind | sort: 'date' | reverse %}
+  <section class="note-group" id="{{ g.kind }}">
+    <h2>{{ g.title }}</h2>
+    {% if items.size > 0 %}
+    <ul class="list">{% for n in items %}<li><span><a href="{{ n.url | relative_url }}">{{ n.title }}</a>{% if n.description %}<small>{{ n.description }}</small>{% endif %}</span><time datetime="{{ n.date | date_to_xmlschema }}">{{ n.date | date: '%-d %b %Y' }}</time></li>{% endfor %}</ul>
+    {% else %}
+    <p class="muted">{{ g.empty }}</p>
+    {% endif %}
+  </section>
+{% endfor %}
+</div>

@@ -1,0 +1,51 @@
+name: Sync notes from Notion
+
+on:
+  schedule:
+    - cron: "17 */3 * * *" # every three hours
+  workflow_dispatch: # the "Run workflow" button
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: sync-notion
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      NOTION_DATA_SOURCE_ID: 44034621-d886-810a-80c1-000b8a1d8534
+    steps:
+      - name: Check that the Notion key is set
+        id: key
+        run: |
+          if [ -n "$NOTION_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "::error::Add the NOTION_TOKEN secret first. The README has the steps."
+            exit 1
+          else
+            echo "::notice::NOTION_TOKEN is not set, so there is nothing to sync yet."
+          fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.ready
+      - name: Copy ticked pages
+        if: steps.key.outputs.ready
+        run: python3 tools/sync_notion.py
+      - name: Commit and publish
+        if: steps.key.outputs.ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p assets/img/notes
+          git add -A _notes assets/img/notes
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync notes from Notion"
+          git push
+          # A push made with this token doesn't start a Pages build, so ask for one.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

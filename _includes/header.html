@@ -6,6 +6,7 @@
       {% assign p = page.url %}
       <a href="{{ '/' | relative_url }}" {% if p == '/' %}aria-current="page"{% endif %}>Home</a>
       <a href="{{ '/blog/' | relative_url }}" {% if p contains '/blog' or page.layout == 'post' %}aria-current="page"{% endif %}>Articles</a>
+      <a href="{{ '/notes/' | relative_url }}" {% if p contains '/notes/' %}aria-current="page"{% endif %}>Portfolio &amp; notes</a>
       <a href="{{ '/about/' | relative_url }}" {% if p contains '/about' %}aria-current="page"{% endif %}>About</a>
       <a href="{{ '/contact/' | relative_url }}" {% if p contains '/contact' %}aria-current="page"{% endif %}>Contact</a>
       <button class="icon-btn search-open" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>

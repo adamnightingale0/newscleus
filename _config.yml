@@ -17,6 +17,12 @@ kramdown:
   input: GFM
   syntax_highlighter: rouge
 
+# Adam's portfolio & notes: one file per note in _notes/ (see README)
+collections:
+  notes:
+    output: true
+    permalink: /notes/:name/
+
 plugins:
   - jekyll-feed
   - jekyll-seo-tag
@@ -28,6 +34,8 @@ feed:
 defaults:
   - scope: { path: "", type: posts }
     values: { layout: post }
+  - scope: { path: "", type: notes }
+    values: { layout: note, kind: notes }
   - scope: { path: "" }
     values: { layout: default }
 
