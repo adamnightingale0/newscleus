@@ -9,12 +9,16 @@ groups:
   - kind: notes
     title: Study & revision notes
     empty: No notes here yet.
+# Add a repo with a name, a url and an optional description
+repos:
+  - name: stats-foundations
+    url: https://github.com/adamnightingale0/stats-foundations
 ---
 <header class="page-hero">
   <div class="wrap narrow">
     <span class="kicker">Adam Nightingale</span>
     <h1>Personal portfolio &amp; notes</h1>
-    <p class="lead">Projects I'm working on, plus my study and revision notes. These are rougher than the <a href="{{ '/blog/' | relative_url }}">articles</a>, and they change as I go.</p>
+    <p class="lead">Projects I'm working on, plus my study/revision notes. This area is full of rough working and not everything here is going to be accurate or refined, so please don't rely on them for anything (yet). Some of these pages may be transferred to our <a href="{{ '/blog/' | relative_url }}">articles</a> once they are solid enough.</p>
   </div>
 </header>
 <div class="wrap narrow section">
@@ -29,4 +33,8 @@ groups:
     {% endif %}
   </section>
 {% endfor %}
+  <section class="note-group" id="github">
+    <h2>GitHub repos</h2>
+    <ul class="list">{% for r in page.repos %}<li><span><a href="{{ r.url }}">{{ r.name }}</a>{% if r.description %}<small>{{ r.description }}</small>{% endif %}</span></li>{% endfor %}</ul>
+  </section>
 </div>
