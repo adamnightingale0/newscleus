@@ -45,6 +45,28 @@ sitemap: false         # optional: use together with noindex
 Notes in Markdown.
 ```
 
+### Syncing from Notion
+
+`.github/workflows/sync-notion.yml` runs every three hours and copies pages from the Notion database
+[Newscleus portfolio & notes](https://app.notion.com/p/44034621d88681cb9a76e447d25afc5b) into `_notes/`.
+Only pages with **Publish** ticked are copied. Unticking one takes it off the site at the next sync.
+To sync straight away, open **Actions → Sync notes from Notion → Run workflow**.
+
+One-time setup:
+
+1. In the [Notion Developer portal](https://app.notion.com/developers/connections), create a connection
+   that uses an API token. It only needs the "Read content" capability.
+2. In its **Content access** tab, give it access to the database above and nothing else.
+3. Copy the token from the **Configuration** tab into a new
+   [repository secret](https://github.com/adamnightingale0/newscleus/settings/secrets/actions/new) named `NOTION_TOKEN`.
+
+Good to know:
+
+- Edit synced notes in Notion. Changes made to their files here are overwritten.
+- Subpages, databases and meeting notes inside a page are left out, and so are embeds Notion can't export.
+- GitHub pauses scheduled workflows after 60 days without activity in the repository. Re-enable it in **Actions**.
+- Old versions of a note stay in this repository's public history after you untick it.
+
 Everything here is public, both on the site and in this repository. `noindex` only discourages
 search engines; it does not make a note private.
 
@@ -55,3 +77,4 @@ search engines; it does not make a note private.
 - `_layouts/`, `_includes/`, `assets/` design, templates, CSS and JS
 - `about/`, `contact/`, `blog/`, `tags/` site pages
 - `tools/import_wp.py` the one-off WordPress importer
+- `tools/sync_notion.py` the Notion sync (tests: `python3 -m unittest tools/test_sync_notion.py`)

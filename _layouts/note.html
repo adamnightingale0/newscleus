@@ -12,3 +12,4 @@ layout: default
   </header>
   <div class="wrap narrow prose">{{ content }}</div>
 </article>
+{% if content contains '\(' or content contains '\[' %}<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>{% endif %}
