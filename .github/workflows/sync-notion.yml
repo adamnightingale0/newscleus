@@ -17,7 +17,6 @@ jobs:
     timeout-minutes: 15
     env:
       NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-      NOTION_DATA_SOURCE_ID: 44034621-d886-810a-80c1-000b8a1d8534
     steps:
       - name: Check that the Notion key is set
         id: key
@@ -36,7 +35,8 @@ jobs:
         if: steps.key.outputs.ready
         run: python3 tools/sync_notion.py
       - name: Commit and publish
-        if: steps.key.outputs.ready
+        # Runs from any other branch are rehearsals.
+        if: steps.key.outputs.ready && github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

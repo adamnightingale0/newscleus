@@ -24,8 +24,12 @@ def page(pid, title, publish=True, kind="Notes", day=None, hide=False):
         "Hide from search engines": {"checkbox": hide}}}
 
 
+FULL = {"Name": {"type": "title"}, "Publish": {"type": "checkbox"}, "Type": {"type": "select"},
+        "Summary": {"type": "rich_text"}, "Date": {"type": "date"}, "Hide from search engines": {"type": "checkbox"}}
+
+
 class Notion(BaseHTTPRequestHandler):
-    pages, bodies, fail = [], {}, False
+    pages, bodies, fail, sources = [], {}, False, {}
 
     def send(self, data, mime="application/json", status=200):
         self.send_response(status)
@@ -35,6 +39,8 @@ class Notion(BaseHTTPRequestHandler):
 
     def do_POST(self):
         size = int(self.headers["Content-Length"])
+        if self.path == "/search":
+            return self.send(json.dumps({"results": [{"id": i} for i in self.sources], "has_more": False}).encode())
         start = int(json.loads(self.rfile.read(size)).get("start_cursor", 0))
         more = start + 1 < len(self.pages)
         self.send(json.dumps({"results": self.pages[start:start + 1], "has_more": more,
@@ -43,6 +49,8 @@ class Notion(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/img"):
             return self.send(b"png-bytes", "image/png")
+        if self.path.startswith("/data_sources/"):
+            return self.send(json.dumps({"properties": self.sources[self.path.split("/")[2]]}).encode())
         if self.fail:
             return self.send(b"{}", status=403)
         pid = self.path.split("/")[2]
@@ -59,8 +67,9 @@ class Sync(unittest.TestCase):
         self.base = f"http://127.0.0.1:{self.server.server_port}"
         self.temp = tempfile.TemporaryDirectory()
         sync.API, sync.ROOT = self.base, Path(self.temp.name)
-        os.environ.update(NOTION_TOKEN="x", NOTION_DATA_SOURCE_ID="y")
+        os.environ["NOTION_TOKEN"] = "x"
         Notion.pages, Notion.bodies, Notion.fail = [], {}, False
+        Notion.sources = {"other": {"Name": {"type": "title"}, "Done": {"type": "checkbox"}}, "notes": dict(FULL)}
         (sync.ROOT / "_notes").mkdir()
         (sync.ROOT / "_notes/by-hand.md").write_text("---\ntitle: Mine\n---\n")
 
@@ -104,6 +113,22 @@ class Sync(unittest.TestCase):
         sync.main()
         self.assertEqual(len(self.names()), 4)
         self.assertIn("title: Mine", (sync.ROOT / "_notes/by-hand.md").read_text())
+
+    def test_only_publish_is_required_and_case_is_ignored(self):
+        Notion.sources = {"notes": {"Page": {"type": "title"}, "publish": {"type": "checkbox"}}}
+        Notion.pages = [{"id": A, "created_time": "2026-12-01T10:00:00.000Z", "properties": {
+            "Page": {"title": [{"plain_text": "Bare"}]}, "publish": {"checkbox": True}}}]
+        sync.main()
+        text = (sync.ROOT / "_notes/bare.md").read_text()
+        self.assertIn('kind: "notes"\ndate: 2026-12-01\n', text)
+
+    def test_no_or_several_databases_stop_the_sync(self):
+        Notion.pages = [page(A, "One")]
+        for sources in ({}, {"x": {"Publish": {"type": "rich_text"}}}, {"x": dict(FULL), "y": dict(FULL)}):
+            Notion.sources = sources
+            with self.assertRaises(SystemExit):
+                sync.main()
+        self.assertEqual(self.names(), ["by-hand.md"])
 
     def test_error_changes_nothing(self):
         Notion.pages = [page(A, "One")]
