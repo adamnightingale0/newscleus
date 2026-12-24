@@ -47,18 +47,29 @@ Notes in Markdown.
 
 ### Syncing from Notion
 
-`.github/workflows/sync-notion.yml` runs every three hours and copies pages from the Notion database
-[Newscleus portfolio & notes](https://app.notion.com/p/44034621d88681cb9a76e447d25afc5b) into `_notes/`.
-Only pages with **Publish** ticked are copied. Unticking one takes it off the site at the next sync.
-To sync straight away, open **Actions → Sync notes from Notion → Run workflow**.
+`.github/workflows/sync-notion.yml` runs every three hours and copies ticked pages from a Notion
+database into `_notes/`. Only pages with **Publish** ticked are copied. Unticking one takes it off the
+site at the next sync. To sync straight away, open **Actions → Sync notes from Notion → Run workflow**.
+
+The database can have these columns. Only **Publish** is required:
+
+| Column | Kind | Use |
+| --- | --- | --- |
+| Publish | Checkbox | Ticked pages are public on the site |
+| Type | Select | `Portfolio` goes under projects, anything else under notes |
+| Summary | Text | One line shown in the list |
+| Date | Date | Uses the day the page was created if empty |
+| Hide from search engines | Checkbox | Asks search engines not to list the page |
 
 One-time setup:
 
-1. In the [Notion Developer portal](https://app.notion.com/developers/connections), create a connection
-   that uses an API token. It only needs the "Read content" capability.
-2. In its **Content access** tab, give it access to the database above and nothing else.
-3. Copy the token from the **Configuration** tab into a new
-   [repository secret](https://github.com/adamnightingale0/newscleus/settings/secrets/actions/new) named `NOTION_TOKEN`.
+1. In the [Notion Developer portal](https://app.notion.com/developers/connections), create a connection in the
+   workspace that holds the database. It needs an API token and only the "Read content" capability.
+2. In its **Content access** tab, give it access to that database and nothing else.
+3. Copy the token from the **Configuration** tab into a
+   [repository secret](https://github.com/adamnightingale0/newscleus/settings/secrets/actions) named `NOTION_TOKEN`.
+
+The sync finds the database itself, by its Publish column.
 
 Good to know:
 

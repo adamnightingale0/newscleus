@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Copy ticked Notion pages into _notes/. Standard library only.
 
-Reads every page with "Publish" ticked in the notes database, converts it to
-Markdown for Jekyll, and downloads its images. Files written by this script carry
+Finds the database that has a "Publish" checkbox among those shared with the Notion
+connection, converts its ticked pages to Markdown for Jekyll, and downloads their images. Files written by this script carry
 a `notion_id` in their front matter; notes without one are never touched.
 All pages are fetched before anything is written, so an error changes nothing.
 
-Needs NOTION_TOKEN and NOTION_DATA_SOURCE_ID.
+Needs NOTION_TOKEN. Set NOTION_DATA_SOURCE_ID only if several databases have a
+"Publish" checkbox. This runs in a public repository, so never print anything about
+pages or databases that aren't ticked.
 """
 import hashlib
 import html
@@ -26,7 +28,9 @@ from pathlib import Path
 API = os.environ.get("NOTION_API", "https://api.notion.com/v1")
 VERSION = "2026-12-01"
 ROOT = Path(os.environ.get("SITE_ROOT", Path(__file__).resolve().parent.parent))
-PROPS = ["Name", "Publish", "Type", "Summary", "Date", "Hide from search engines"]
+# The columns this script reads. Only the title and Publish have to exist.
+COLUMNS = {"publish": "checkbox", "type": "select", "summary": "rich_text", "date": "date",
+           "hide from search engines": "checkbox"}
 MAX_FILE = 25 * 1024 * 1024
 UUID = re.compile(r"[0-9a-f]{8}-?(?:[0-9a-f]{4}-?){3}[0-9a-f]{12}", re.I)
 
@@ -57,18 +61,57 @@ def api(method, path, body=None):
             time.sleep(float(error.headers.get("Retry-After") or 2 ** attempt))
 
 
-def published_pages(source_id):
-    query = urllib.parse.urlencode([("filter_properties[]", p) for p in PROPS])
-    body = {"filter": {"property": "Publish", "checkbox": {"equals": True}}, "page_size": 100}
-    pages = []
+def every(path, body):
+    """Yield the results of a paginated POST."""
     while True:
-        result = api("POST", f"/data_sources/{source_id}/query?{query}", body)
-        pages += result["results"]
+        result = api("POST", path, body)
+        yield from result["results"]
         if not result.get("has_more"):
-            break
-        body["start_cursor"] = result["next_cursor"]
-    # Check the tick again here: a page must never go public because of a filter mistake.
-    return [p for p in pages if p["properties"]["Publish"]["checkbox"] is True and not p.get("in_trash")]
+            return
+        body = {**body, "start_cursor": result["next_cursor"]}
+
+
+def read_columns(source):
+    """Map the columns this script knows to their names in a database, ignoring case."""
+    found = {}
+    for name, prop in source.get("properties", {}).items():
+        key = name.strip().lower()
+        if prop["type"] == "title":
+            found["title"] = name
+        elif COLUMNS.get(key) == prop["type"]:
+            found[key] = name
+    return found
+
+
+def find_database():
+    """Return the id and columns of the notes database."""
+    if chosen := os.environ.get("NOTION_DATA_SOURCE_ID"):
+        ids = [chosen]
+    else:
+        search = {"filter": {"property": "object", "value": "data_source"}, "page_size": 100}
+        ids = [s["id"] for s in every("/search", search) if not s.get("in_trash")]
+    found = [(i, columns) for i in ids if "publish" in (columns := read_columns(api("GET", f"/data_sources/{i}")))]
+    if len(found) == 1:
+        return found[0]
+    if found:
+        sys.exit(f"::error::{len(found)} databases shared with the Notion connection have a Publish checkbox. "
+                 "Share only one, or set NOTION_DATA_SOURCE_ID in the workflow.")
+    pages = sum(1 for _ in every("/search", {"filter": {"property": "object", "value": "page"}, "page_size": 100}))
+    sys.exit(f"::error::The Notion connection can see {len(ids)} database(s) and {pages} page(s), but no database "
+             "with a checkbox column called Publish. The README has the steps.")
+
+
+def published_pages(source_id, columns):
+    """Return the ticked pages, with their properties keyed the way COLUMNS is."""
+    query = urllib.parse.urlencode([("filter_properties[]", name) for name in columns.values()])
+    body = {"filter": {"property": columns["publish"], "checkbox": {"equals": True}}, "page_size": 100}
+    pages = []
+    for page in every(f"/data_sources/{source_id}/query?{query}", body):
+        props = {key: page["properties"][name] for key, name in columns.items() if name in page["properties"]}
+        # Check the tick again here: a page must never go public because of a filter mistake.
+        if props["publish"]["checkbox"] is True and not page.get("in_trash"):
+            pages.append({**page, "properties": props})
+    return pages
 
 
 def plain(prop, kind):
@@ -265,7 +308,7 @@ def existing_notes(folder):
 
 
 def main():
-    source_id = os.environ["NOTION_DATA_SOURCE_ID"]
+    source_id, columns = find_database()
     folder = ROOT / "_notes"
     folder.mkdir(exist_ok=True)
     old = existing_notes(folder)
@@ -273,8 +316,8 @@ def main():
     taken = {p.name for p in folder.glob("*.md")}
 
     pages, targets = [], {}
-    for page in sorted(published_pages(source_id), key=lambda p: (p["created_time"], p["id"])):
-        title = plain(page["properties"]["Name"], "title")
+    for page in sorted(published_pages(source_id, columns), key=lambda p: (p["created_time"], p["id"])):
+        title = plain(page["properties"]["title"], "title")
         if not title:
             warn("Skipped a ticked page that has no title.")
             continue
@@ -296,14 +339,18 @@ def main():
         files = Files(page["id"])
         body = convert(result["markdown"], files, targets)
         props = page["properties"]
+
+        def value(column, kind, field):
+            return ((props.get(column) or {}).get(kind) or {}).get(field) or ""
+
         front = {
             "title": title,
-            "kind": "portfolio" if (props["Type"]["select"] or {}).get("name") == "Portfolio" else "notes",
-            "date": ((props["Date"]["date"] or {}).get("start") or page["created_time"])[:10],
+            "kind": "portfolio" if value("type", "select", "name").lower().startswith("portfolio") else "notes",
+            "date": (value("date", "date", "start") or page["created_time"])[:10],
         }
-        if summary := plain(props["Summary"], "rich_text"):
+        if summary := plain(props.get("summary", {}), "rich_text"):
             front["description"] = summary
-        if props["Hide from search engines"]["checkbox"]:
+        if props.get("hide from search engines", {}).get("checkbox"):
             front.update(noindex=True, sitemap=False)
         front["notion_id"] = page["id"]
         head = "".join(f"{k}: {json.dumps(v, ensure_ascii=False)}\n" for k, v in front.items())
