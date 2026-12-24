@@ -17,7 +17,7 @@ A, B, C = ("%08d-0000-4000-8000-000000000000" % n for n in (1, 2, 3))
 def page(pid, title, publish=True, kind="Notes", day=None, hide=False):
     return {"id": pid, "created_time": "2026-12-01T10:00:00.000Z", "in_trash": False, "properties": {
         "Name": {"title": [{"plain_text": title}] if title else []},
-        "Publish": {"checkbox": publish},
+        "Publish": {"type": "checkbox", "checkbox": publish},
         "Type": {"select": {"name": kind} if kind else None},
         "Summary": {"rich_text": []},
         "Date": {"date": {"start": day} if day else None},
@@ -117,10 +117,21 @@ class Sync(unittest.TestCase):
     def test_only_publish_is_required_and_case_is_ignored(self):
         Notion.sources = {"notes": {"Page": {"type": "title"}, "publish": {"type": "checkbox"}}}
         Notion.pages = [{"id": A, "created_time": "2026-12-01T10:00:00.000Z", "properties": {
-            "Page": {"title": [{"plain_text": "Bare"}]}, "publish": {"checkbox": True}}}]
+            "Page": {"title": [{"plain_text": "Bare"}]}, "publish": {"type": "checkbox", "checkbox": True}}}]
         sync.main()
         text = (sync.ROOT / "_notes/bare.md").read_text()
         self.assertIn('kind: "notes"\ndate: 2026-12-01\n', text)
+
+    def test_public_status(self):
+        for kind in ("status", "select"):
+            Notion.sources = {"notes": {"Name": {"type": "title"}, "Publish": {"type": kind}}}
+            Notion.pages = []
+            for n, state in enumerate(("Public", "Private", "Not public", None), 1):
+                row = page("%08d-0000-4000-8000-000000000000" % n, f"Note {n}")
+                row["properties"]["Publish"] = {"type": kind, kind: {"name": state} if state else None}
+                Notion.pages.append(row)
+            sync.main()
+            self.assertEqual(self.names(), ["by-hand.md", "note-1.md"])
 
     def test_no_or_several_databases_stop_the_sync(self):
         Notion.pages = [page(A, "One")]

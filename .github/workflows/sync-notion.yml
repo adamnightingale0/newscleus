@@ -31,7 +31,7 @@ jobs:
           fi
       - uses: actions/checkout@v7
         if: steps.key.outputs.ready
-      - name: Copy ticked pages
+      - name: Copy published pages
         if: steps.key.outputs.ready
         run: python3 tools/sync_notion.py
       - name: Commit and publish

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Copy ticked Notion pages into _notes/. Standard library only.
 
-Finds the database that has a "Publish" checkbox among those shared with the Notion
-connection, converts its ticked pages to Markdown for Jekyll, and downloads their images. Files written by this script carry
+Finds the database that has a "Publish" column among those shared with the Notion
+connection, converts its published pages to Markdown for Jekyll, and downloads their images. Files written by this script carry
 a `notion_id` in their front matter; notes without one are never touched.
 All pages are fetched before anything is written, so an error changes nothing.
 
 Needs NOTION_TOKEN. Set NOTION_DATA_SOURCE_ID only if several databases have a
-"Publish" checkbox. This runs in a public repository, so never print anything about
-pages or databases that aren't ticked.
+"Publish" column. This runs in a public repository, so never print anything about
+pages or databases that aren't published.
 """
 import hashlib
 import html
@@ -29,8 +29,8 @@ API = os.environ.get("NOTION_API", "https://api.notion.com/v1")
 VERSION = "2026-12-01"
 ROOT = Path(os.environ.get("SITE_ROOT", Path(__file__).resolve().parent.parent))
 # The columns this script reads. Only the title and Publish have to exist.
-COLUMNS = {"publish": "checkbox", "type": "select", "summary": "rich_text", "date": "date",
-           "hide from search engines": "checkbox"}
+COLUMNS = {"publish": ("checkbox", "status", "select"), "type": ("select",), "summary": ("rich_text",),
+           "date": ("date",), "hide from search engines": ("checkbox",)}
 MAX_FILE = 25 * 1024 * 1024
 UUID = re.compile(r"[0-9a-f]{8}-?(?:[0-9a-f]{4}-?){3}[0-9a-f]{12}", re.I)
 
@@ -78,7 +78,7 @@ def read_columns(source):
         key = name.strip().lower()
         if prop["type"] == "title":
             found["title"] = name
-        elif COLUMNS.get(key) == prop["type"]:
+        elif prop["type"] in COLUMNS.get(key, ()):
             found[key] = name
     return found
 
@@ -94,22 +94,27 @@ def find_database():
     if len(found) == 1:
         return found[0]
     if found:
-        sys.exit(f"::error::{len(found)} databases shared with the Notion connection have a Publish checkbox. "
+        sys.exit(f"::error::{len(found)} databases shared with the Notion connection have a Publish column. "
                  "Share only one, or set NOTION_DATA_SOURCE_ID in the workflow.")
     pages = sum(1 for _ in every("/search", {"filter": {"property": "object", "value": "page"}, "page_size": 100}))
     sys.exit(f"::error::The Notion connection can see {len(ids)} database(s) and {pages} page(s), but no database "
-             "with a checkbox column called Publish. The README has the steps.")
+             "with a Publish column (a checkbox, or a status with Public and Private). The README has the steps.")
+
+
+def is_public(publish):
+    """True for a ticked checkbox, or a status or select set to exactly Public."""
+    if publish["type"] == "checkbox":
+        return publish["checkbox"] is True
+    return ((publish.get(publish["type"]) or {}).get("name") or "").strip().lower() == "public"
 
 
 def published_pages(source_id, columns):
-    """Return the ticked pages, with their properties keyed the way COLUMNS is."""
+    """Return the published pages, with their properties keyed the way COLUMNS is."""
     query = urllib.parse.urlencode([("filter_properties[]", name) for name in columns.values()])
-    body = {"filter": {"property": columns["publish"], "checkbox": {"equals": True}}, "page_size": 100}
     pages = []
-    for page in every(f"/data_sources/{source_id}/query?{query}", body):
+    for page in every(f"/data_sources/{source_id}/query?{query}", {"page_size": 100}):
         props = {key: page["properties"][name] for key, name in columns.items() if name in page["properties"]}
-        # Check the tick again here: a page must never go public because of a filter mistake.
-        if props["publish"]["checkbox"] is True and not page.get("in_trash"):
+        if is_public(props["publish"]) and not page.get("in_trash"):
             pages.append({**page, "properties": props})
     return pages
 
@@ -319,7 +324,7 @@ def main():
     for page in sorted(published_pages(source_id, columns), key=lambda p: (p["created_time"], p["id"])):
         title = plain(page["properties"]["title"], "title")
         if not title:
-            warn("Skipped a ticked page that has no title.")
+            warn("Skipped a published page that has no title.")
             continue
         path = old.get(page["id"])  # keep the address when a note is renamed
         if not path:

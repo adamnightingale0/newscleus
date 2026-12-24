@@ -47,15 +47,15 @@ Notes in Markdown.
 
 ### Syncing from Notion
 
-`.github/workflows/sync-notion.yml` runs every three hours and copies ticked pages from a Notion
-database into `_notes/`. Only pages with **Publish** ticked are copied. Unticking one takes it off the
-site at the next sync. To sync straight away, open **Actions → Sync notes from Notion → Run workflow**.
+`.github/workflows/sync-notion.yml` runs every three hours and copies published pages from a Notion
+database into `_notes/`. Only pages with **Publish** set to Public (or ticked) are copied. Setting one to
+Private takes it off the site at the next sync. To sync straight away, open **Actions → Sync notes from Notion → Run workflow**.
 
 The database can have these columns. Only **Publish** is required:
 
 | Column | Kind | Use |
 | --- | --- | --- |
-| Publish | Checkbox | Ticked pages are public on the site |
+| Publish | Status, select or checkbox | `Public`, or a tick, puts the page on the site. Anything else keeps it off |
 | Type | Select | `Portfolio` goes under projects, anything else under notes |
 | Summary | Text | One line shown in the list |
 | Date | Date | Uses the day the page was created if empty |
@@ -76,7 +76,7 @@ Good to know:
 - Edit synced notes in Notion. Changes made to their files here are overwritten.
 - Subpages, databases and meeting notes inside a page are left out, and so are embeds Notion can't export.
 - GitHub pauses scheduled workflows after 60 days without activity in the repository. Re-enable it in **Actions**.
-- Old versions of a note stay in this repository's public history after you untick it.
+- Old versions of a note stay in this repository's public history after you set it to Private.
 
 Everything here is public, both on the site and in this repository. `noindex` only discourages
 search engines; it does not make a note private.
