@@ -94,7 +94,7 @@ The end of each chapter provides a glossary of words that are defined in the cha
 
 Frequency tables contain variable values + the frequencies they appear with. This can represent the <b>distribution </b>of the variable. We can represent distributions empirically (using data) or using a mathematical model.
 
-In this example, the motivating question is whether first babies tend to be earlier or later than other [babies.](http://babies.TO) To do this, we can start by comparing the distribution of pregnancy lengths for first babies vs others.
+In this example, the motivating question is whether first babies tend to be earlier or later than other babies. To do this, we can start by comparing the distribution of pregnancy lengths for first babies vs others.
 
 <figure><img src="/assets/img/notes/43d5543670d780c2ae04d1db38d3a7c2/b6c722ea36a9eca0.png" alt="" loading="lazy"></figure>
 
