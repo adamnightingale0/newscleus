@@ -1,0 +1,1 @@
+{% assign _tn = site.data.topics | where: "slug", include.slug | first %}{% if _tn %}{{ _tn.name }}{% else %}{{ include.slug | replace: "-", " " }}{% endif %}

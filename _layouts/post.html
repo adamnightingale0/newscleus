@@ -9,7 +9,7 @@ layout: default
   <header class="post-hero{% if page.image %} has-image{% endif %}">
     {% if page.image %}<div class="post-hero-bg" style="background-image:url('{{ page.image | relative_url }}')"></div>{% endif %}
     <div class="wrap narrow">
-      <div class="post-tags">{% for t in page.tags limit:3 %}<a class="kicker" href="{{ '/tags/' | relative_url }}#{{ t }}">{{ t | replace: '-', ' ' }}</a>{% endfor %}</div>
+      <div class="post-tags">{% for t in page.tags limit:3 %}<a class="kicker" href="{{ '/tags/' | relative_url }}#{{ t }}">{% include topic-name.html slug=t %}</a>{% endfor %}</div>
       <h1>{{ page.title }}</h1>
       <div class="meta">{% include avatar.html author=a %}<span><b>{{ a.name }}</b><br><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%-d %B %Y' }}</time> · {{ mins }} min read</span></div>
     </div>
