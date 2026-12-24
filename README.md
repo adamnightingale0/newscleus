@@ -25,9 +25,33 @@ Your article starts here. **Bold**, _italic_, [links](https://example.com) and
 3. Upload images into `assets/img/posts/<year>/<month>/`.
 4. Commit. The site updates in a minute or two.
 
+## Adding to "Personal portfolio & notes"
+
+Rough notes and projects live in `_notes/`, separate from the articles. They show up only on
+[/notes/](https://newscleus.co.uk/notes/), not in Articles, the home page, site search or the RSS feed.
+
+Add a file such as `_notes/week-5-vaccines.md`:
+
+```markdown
+---
+title: "Week 5: universal flu vaccines"
+kind: study            # portfolio, study or revision
+date: 2026-12-24
+description: "Optional one-line summary."
+noindex: true          # optional: ask search engines not to list this note
+sitemap: false         # optional: use together with noindex
+---
+
+Notes in Markdown.
+```
+
+Everything here is public, both on the site and in this repository. `noindex` only discourages
+search engines; it does not make a note private.
+
 ## Layout
 
 - `_posts/` articles (the 21 originals were imported from WordPress as HTML)
+- `_notes/` portfolio projects and notes, listed by `notes/index.html`
 - `_layouts/`, `_includes/`, `assets/` design, templates, CSS and JS
 - `about/`, `contact/`, `blog/`, `tags/` site pages
 - `tools/import_wp.py` the one-off WordPress importer
