@@ -35,7 +35,7 @@ Add a file such as `_notes/week-5-vaccines.md`:
 ```markdown
 ---
 title: "Week 5: universal flu vaccines"
-kind: study            # portfolio, study or revision
+kind: notes            # notes (study and revision) or portfolio
 date: 2026-12-24
 description: "Optional one-line summary."
 noindex: true          # optional: ask search engines not to list this note
