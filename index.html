@@ -19,7 +19,7 @@ body_class: home
   <section class="lead-row">
     <article class="lead-story">
       <a class="lead-media" href="{{ lead.url | relative_url }}" tabindex="-1" aria-hidden="true">{% if lead.image %}<img src="{{ lead.image | relative_url }}" alt="">{% else %}<div class="card-fallback"></div>{% endif %}</a>
-      <span class="kicker">Latest{% if lead.tags.size > 0 %} · {{ lead.tags | first | replace: '-', ' ' | capitalize }}{% endif %}</span>
+      <span class="kicker">Latest{% if lead.tags.size > 0 %} · {% include topic-name.html slug=lead.tags.first %}{% endif %}</span>
       <h2><a href="{{ lead.url | relative_url }}">{{ lead.title }}</a></h2>
       <p class="dek">{{ lead.description | default: lead.excerpt | strip_html | truncatewords: 40 }}</p>
       <p class="byline">{% include avatar.html author=la %}<span>By <b>{{ la.name }}</b> · {{ lead.date | date: '%-d %B %Y' }}</span></p>
@@ -39,7 +39,7 @@ body_class: home
     <div class="archive-grid">
       {% for post in site.posts offset:6 limit:4 %}{% assign a = site.data.authors[post.author] %}
       <article>
-        {% if post.tags.size > 0 %}<span class="kicker">{{ post.tags | first | replace: '-', ' ' }}</span>{% endif %}
+        {% if post.tags.size > 0 %}<span class="kicker">{% include topic-name.html slug=post.tags.first %}</span>{% endif %}
         <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
         <small>{{ a.name }} · {{ post.date | date: '%b %Y' }}</small>
       </article>
